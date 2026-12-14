@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JBレンタカー 申込フォーム</title>
+<style>
+  body{ font-family: system-ui, sans-serif; display:flex; justify-content:center; align-items:center; min-height:90vh; margin:0; background:#f4f6f8; color:#233; }
+  .card{ text-align:center; padding:32px 28px; background:#fff; border-radius:12px; box-shadow:0 2px 12px rgba(0,0,0,.08); max-width:420px; }
+  .spin{ width:34px; height:34px; border:4px solid #d7dee6; border-top-color:#1d4ed8; border-radius:50%; margin:0 auto 16px; animation:sp 1s linear infinite; }
+  @keyframes sp{ to{ transform:rotate(360deg);} }
+  a{ color:#1d4ed8; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="spin"></div>
+    <p style="margin:0 0 8px; font-weight:700;">申込フォームへ移動しています…</p>
+    <p style="font-size:12px; color:#68757f; margin:0;">自動で切り替わらない場合は<a href="https://jbrentacar.github.io/apply/">こちら</a>をタップしてください</p>
+  </div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAsjuxTQRPx7LoaIcFsu0mYF_3PR9NKkEc",
+    authDomain: "jb-rentacar.firebaseapp.com",
+    projectId: "jb-rentacar",
+    storageBucket: "jb-rentacar.firebasestorage.app",
+    messagingSenderId: "260306920043",
+    appId: "1:260306920043:web:c0742d3fc0c585cc55872e"
+  };
+  const db = getFirestore(initialApp(firebaseConfig));
+  function initialApp(c){ return initializeApp(c); }
+
+  (async()=>{
+    let tok = (location.hash.match(/^#(.+)$/) || [])[1] || "";
+    if(!tok){ tok = new URLSearchParams(location.search).get("r") || ""; }
+    if(tok){
+      try{
+        // 開封ログ：申込と同じ collections（匿名の新規作成が許可されている実績のある場所）に記録
+        await addDoc(collection(db, "rentacar", "applications", "items"), {
+          "記録種別": "申込URL開封",
+          "トークン": tok,
+          "対応状況": "開封記録",
+          "受付日時": serverTimestamp()
+        });
+      }catch(e){ console.warn("開封記録に失敗しました", e); }
+    }
+    location.replace("/apply/");
+  })();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
