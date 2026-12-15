@@ -34,8 +34,12 @@
   function initialApp(c){ return initializeApp(c); }
 
   (async()=>{
-    let tok = (location.hash.match(/^#(.+)$/) || [])[1] || "";
+    let h = (location.hash.match(/^#(.+)$/) || [])[1] || "";
+    let tok = h.split("&")[0];
     if(!tok){ tok = new URLSearchParams(location.search).get("r") || ""; }
+    let dest = "/";
+    const mD = h.match(/d=([a-z]+)/);
+    if(mD && mD[1] === "ext"){ dest = "/home/extend-return.html"; }
     if(tok){
       try{
         // 開封ログ：申込と同じ collections（匿名の新規作成が許可されている実績のある場所）に記録
@@ -47,8 +51,7 @@
         });
       }catch(e){ console.warn("開封記録に失敗しました", e); }
     }
-    location.replace("/");
-
+    location.replace(dest);
   })();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
