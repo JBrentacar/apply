@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>延長・返却のお手続き - JBレンタカー石巻店</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+            background: #f0f4f8;
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0068e9, #0051b5);
+            padding: 20px 16px 24px;
+            text-align: center;
+            color: white;
+        }
+
+        header img {
+            max-width: 90px;
+            margin-bottom: 8px;
+        }
+
+        header h1 {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: .05em;
+        }
+
+        header p {
+            font-size: 13px;
+            opacity: .85;
+            margin-top: 4px;
+        }
+
+        main {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 14px 60px;
+        }
+
+        /* グループ見出し */
+        .group-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #667;
+            margin: 4px 4px 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .group-label .bar {
+            width: 4px;
+            height: 15px;
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        .group-label.extend .bar { background: #0068e9; }
+        .group-label.finish .bar { background: #e74c3c; }
+
+        .group-label.finish { margin-top: 22px; }
+
+        /* 選択カード */
+        .choice-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .choice-card {
+            background: white;
+            border: 2px solid #e0e6ef;
+            border-radius: 14px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .choice-card:active { transform: scale(.97); }
+
+        .choice-card.selected-extend1,
+        .choice-card.selected-extend2 {
+            border-color: #0068e9;
+            background: #eef5ff;
+        }
+
+        .choice-card.selected-extend3 {
+            border-color: #e67e22;
+            background: #fff5eb;
+        }
+
+        .choice-card.selected-return {
+            border-color: #e74c3c;
+            background: #fef0ee;
+        }
+
+        .choice-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            color: white;
+        }
+
+        .icon-blue   { background: linear-gradient(135deg, #0068e9, #0051b5); }
+        .icon-indigo { background: linear-gradient(135deg, #6c5ce7, #4834d4); }
+        .icon-orange { background: linear-gradient(135deg, #e67e22, #d35400); }
+        .icon-red    { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+        .choice-label {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: #333;
+        }
+
+        .choice-sub {
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #8a93a3;
+        }
+
+        /* フォームカード */
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.08);
+            padding: 24px 20px;
+            margin-top: 22px;
+            display: none;
+        }
+
+        .form-card.visible { display: block; }
+
+        .form-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-card-title i { color: #0068e9; }
+        .form-card-title.orange i { color: #e67e22; }
+        .form-card-title.red i { color: #e74c3c; }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .field-group input,
+        .field-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #dde3ec;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #333;
+            background: #fafbfd;
+            transition: border-color .2s, box-shadow .2s;
+            -webkit-appearance: none;
+        }
+
+        .field-group input:focus,
+        .field-group textarea:focus {
+            outline: none;
+            border-color: #0068e9;
+            box-shadow: 0 0 0 3px rgba(0,104,233,.15);
+            background: white;
+        }
+
+        .field-group textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .field-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* 送信ボタン */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #0068e9, #0051b5);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,104,233,.35);
+            transition: transform .2s, box-shadow .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:active {
+            transform: scale(.98);
+            box-shadow: 0 2px 6px rgba(0,104,233,.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .submit-btn.orange-btn {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            box-shadow: 0 4px 12px rgba(230,126,34,.35);
+        }
+
+        .submit-btn.red-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 4px 12px rgba(231,76,60,.35);
+        }
+
+        /* 注意書き */
+        .notice {
+            background: #fff8e1;
+            border: 1.5px solid #ffc600;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: #7a6000;
+            line-height: 1.7;
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .notice i { flex-shrink: 0; margin-top: 2px; color: #f4a100; }
+
+        /* 回収依頼エリア */
+        .pickup-check-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            color: #c0392b;
+            background: #fef0ee;
+            border: 2px solid #e74c3c;
+            border-radius: 12px;
+            padding: 14px 16px;
+            user-select: none;
+            line-height: 1.45;
+        }
+
+        .pickup-check-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .custom-checkbox {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2.5px solid #e74c3c;
+            background: white;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+            margin-top: 1px;
+        }
+
+        .pickup-check-label input[type="checkbox"]:checked + .custom-checkbox {
+            background: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        .pickup-check-label input[type="checkbox"]:checked + .custom-checkbox::after {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 13px;
+            border: 3px solid white;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg) translateY(-2px);
+        }
+
+        .pickup-sub {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: #a05656;
+            margin-top: 3px;
+        }
+
+        .pickup-area {
+            margin-top: 14px;
+            padding: 16px;
+            background: #fef9f9;
+            border: 1.5px solid #f5c6c6;
+            border-radius: 12px;
+        }
+
+        .pickup-notice-box {
+            background: #eef5ff;
+            border: 1.5px solid #0068e9;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 12.5px;
+            color: #0051b5;
+            line-height: 1.65;
+            margin-bottom: 14px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .pickup-notice-box i { flex-shrink: 0; margin-top: 2px; color: #0068e9; }
+        .pickup-notice-box strong { color: #003a80; }
+
+        .pickup-time-notice {
+            background: #fef0ee;
+            border: 1.5px solid #e74c3c;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #c0392b;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #0068e9, #0051b5);
+            color: white;
+            text-align: center;
+            padding: 18px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="logo.png" alt="JBレンタカー石巻店">
+    <h1>延長・返却のお手続き</h1>
+    <p>ご希望の内容をお選びください</p>
+</header>
+
+<main>
+
+    <!-- ▼ 延長グループ -->
+    <div class="group-label extend">
+        <span class="bar"></span>まだ利用を続ける方（延長）
+    </div>
+
+    <div class="choice-grid">
+
+        <div class="choice-card" onclick="selectChoice('extend1', this)">
+            <div class="choice-icon icon-blue">
+                <i class="fas fa-redo"></i>
+            </div>
+            <div class="choice-label">いつもの延長</div>
+            <div class="choice-sub">今と同じ条件で<br>延長する</div>
+        </div>
+
+        <div class="choice-card" onclick="selectChoice('extend2', this)">
+            <div class="choice-icon icon-indigo">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="choice-label">期間を変えて延長</div>
+            <div class="choice-sub">返却予定日を<br>先に延ばす</div>
+        </div>
+
+    </div>
+
+    <!-- ▼ 返却グループ -->
+    <div class="group-label finish">
+        <span class="bar"></span>今回で終わりにする方（返却）
+    </div>
+
+    <div class="choice-grid">
+
+        <div class="choice-card" onclick="selectChoice('extend3', this)">
+            <div class="choice-icon icon-orange">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="choice-label">この日まで延長して返却</div>
+            <div class="choice-sub">延長したうえで<br>返却日も確定する</div>
+        </div>
+
+        <div class="choice-card" onclick="selectChoice('return', this)">
+            <div class="choice-icon icon-red">
+                <i class="fas fa-car-side"></i>
+            </div>
+            <div class="choice-label">すぐ返却する</div>
+            <div class="choice-sub">延長せず<br>このまま返す</div>
+        </div>
+
+    </div>
+
+    <!-- いつもの延長フォーム -->
+    <div class="form-card" id="form-extend1">
+        <div class="form-card-title">
+            <i class="fas fa-redo"></i> いつもの延長（同条件）
+        </div>
+        <form action="https://ssgform.com/s/sRQIv0YeO3pA" method="post" data-kind="いつもの延長（同条件）">
+            <input type="hidden" name="契約状況" value="現在の契約内容で延長を希望">
+            <div class="field-group">
+                <label>ご契約者名</label>
+                <input type="text" name="ご契約者名" placeholder="例）石巻 太郎" required>
+            </div>
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-paper-plane"></i> 送信する
+            </button>
+        </form>
+        <div class="notice">
+            <i class="fas fa-info-circle"></i>
+            <span>現在の料金・車両・返却場所と同じ条件で延長いたします。条件を変えたい場合は「期間を変えて延長」をお選びください。</span>
+        </div>
+    </div>
+
+    <!-- 期間を変えて延長フォーム -->
+    <div class="form-card" id="form-extend2">
+        <div class="form-card-title">
+            <i class="fas fa-calendar-alt"></i> 期間を変えて延長
+        </div>
+        <form action="https://ssgform.com/s/sRQIv0YeO3pA" method="post" data-kind="期間を変えて延長">
+            <input type="hidden" name="契約状況" value="利用期間を変更して延長を希望">
+            <div class="field-group">
+                <label>ご契約者名</label>
+                <input type="text" name="ご契約者名" placeholder="例）石巻 太郎" required>
+            </div>
+            <div class="field-group">
+                <label>新しい返却予定日時</label>
+                <input type="text" name="備考" placeholder="例）3月20日 15時" required>
+                <div class="field-hint">延長後の返却希望日・時間をご記入ください（あとから再延長も可能です）</div>
+            </div>
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-paper-plane"></i> 送信する
+            </button>
+        </form>
+    </div>
+
+    <!-- この日まで延長して返却フォーム -->
+    <div class="form-card" id="form-extend3">
+        <div class="form-card-title orange">
+            <i class="fas fa-calendar-check"></i> この日まで延長して返却
+        </div>
+        <form action="https://ssgform.com/s/sRQIv0YeO3pA" method="post" data-kind="延長して返却（返却日確定）">
+            <input type="hidden" name="契約状況" value="延長し、返却日を確定して希望">
+            <div class="field-group">
+                <label>ご契約者名</label>
+                <input type="text" name="ご契約者名" placeholder="例）石巻 太郎" required>
+            </div>
+            <div class="field-group">
+                <label>延長して返却する日時</label>
+                <input type="text" name="備考" placeholder="例）3月25日 12時" required>
+                <div class="field-hint">この日時まで延長し、そのまま返却として確定いたします</div>
+            </div>
+
+            <!-- 回収依頼チェックボックス -->
+            <div class="field-group">
+                <label class="pickup-check-label">
+                    <input type="checkbox" id="pickup-check-2" name="回収見積希望" value="出張回収の見積を希望（料金・可否は別途連絡）" onchange="togglePickup2(this)">
+                    <span class="custom-checkbox"></span>
+                    <span>
+                        店舗に返却せず、指定先まで取りに来てほしい（出張回収の見積を希望）
+                        <span class="pickup-sub">参考料金：仙台市内 税込8,800円／その他は要確認。料金・対応可否はスタッフより別途ご連絡します。</span>
+                    </span>
+                </label>
+            </div>
+
+            <!-- 回収依頼展開エリア -->
+            <div class="pickup-area" id="pickup-area-2" style="display:none;">
+                <div class="pickup-notice-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>まずは<strong>お見積りのご希望</strong>として承ります。料金や対応の可否は、後ほど<strong>スタッフよりご連絡</strong>いたします。</span>
+                </div>
+                <div class="pickup-time-notice">
+                    <i class="fas fa-clock"></i>
+                    対応時間：水曜を除く平日　10:00〜17:00
+                </div>
+                <div class="field-group">
+                    <label>回収希望先 郵便番号</label>
+                    <input type="text" id="zipcode-2" name="郵便番号" placeholder="例）9860814" maxlength="8" inputmode="numeric" style="max-width:200px;">
+                    <div class="field-hint">ハイフンなしで入力してください</div>
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                    <label>回収希望先 住所</label>
+                    <input type="text" id="address-2" name="回収希望先住所" placeholder="郵便番号を入力すると自動入力されます">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn orange-btn" style="margin-top:16px;">
+                <i class="fas fa-paper-plane"></i> 送信する
+            </button>
+        </form>
+        <div class="notice">
+            <i class="fas fa-info-circle"></i>
+            <span>ご記入の日時まで延長したうえで、その日で返却を確定いたします。「もう再延長の予定はない」という方はこちらが便利です。</span>
+        </div>
+    </div>
+
+    <!-- すぐ返却フォーム -->
+    <div class="form-card" id="form-return">
+        <div class="form-card-title red">
+            <i class="fas fa-car-side"></i> すぐ返却する
+        </div>
+        <form action="https://ssgform.com/s/sRQIv0YeO3pA" method="post" data-kind="すぐ返却">
+            <input type="hidden" name="契約状況" value="延長せず、返却を希望">
+            <div class="field-group">
+                <label>ご契約者名</label>
+                <input type="text" name="ご契約者名" placeholder="例）石巻 太郎" required>
+            </div>
+            <div class="field-group">
+                <label>返却予定日時</label>
+                <input type="text" name="備考" placeholder="例）3月18日 13時" required>
+                <div class="field-hint">返却予定の日・時間をご記入ください</div>
+            </div>
+
+            <!-- 回収依頼チェックボックス -->
+            <div class="field-group">
+                <label class="pickup-check-label">
+                    <input type="checkbox" id="pickup-check" name="回収見積希望" value="出張回収の見積を希望（料金・可否は別途連絡）" onchange="togglePickup(this)">
+                    <span class="custom-checkbox"></span>
+                    <span>
+                        店舗に返却せず、指定先まで取りに来てほしい（出張回収の見積を希望）
+                        <span class="pickup-sub">参考料金：仙台市内 税込8,800円／その他は要確認。料金・対応可否はスタッフより別途ご連絡します。</span>
+                    </span>
+                </label>
+            </div>
+
+            <!-- 回収依頼展開エリア -->
+            <div class="pickup-area" id="pickup-area" style="display:none;">
+                <div class="pickup-notice-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>まずは<strong>お見積りのご希望</strong>として承ります。料金や対応の可否は、後ほど<strong>スタッフよりご連絡</strong>いたします。</span>
+                </div>
+                <div class="pickup-time-notice">
+                    <i class="fas fa-clock"></i>
+                    対応時間：水曜を除く平日　10:00〜17:00
+                </div>
+                <div class="field-group">
+                    <label>回収希望先 郵便番号</label>
+                    <input type="text" id="zipcode" name="郵便番号" placeholder="例）9860814" maxlength="8" inputmode="numeric" style="max-width:200px;">
+                    <div class="field-hint">ハイフンなしで入力してください</div>
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                    <label>回収希望先 住所</label>
+                    <input type="text" id="address" name="回収希望先住所" placeholder="郵便番号を入力すると自動入力されます">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn red-btn" style="margin-top:16px;">
+                <i class="fas fa-paper-plane"></i> 送信する
+            </button>
+        </form>
+        <div class="notice">
+            <i class="fas fa-info-circle"></i>
+            <span>返却は石巻店（〒986-0814 宮城県石巻市南中里2丁目9‐27）へお越しください。営業時間外の場合は事前にご相談ください。</span>
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    &copy; 2025 JBレンタカー石巻店<br>
+    0120-204-625
+</footer>
+
+<!-- Firebase 保存処理（送信時にFirestoreへ保存してからSSGフォームへ送信） -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp }
+        from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAsjuxTQRPx7LoaIcFsu0mYF_3PR9NKkEc",
+        authDomain: "jb-rentacar.firebaseapp.com",
+        projectId: "jb-rentacar",
+        storageBucket: "jb-rentacar.firebasestorage.app",
+        messagingSenderId: "260306920043",
+        appId: "1:260306920043:web:c0742d3fc0c585cc55872e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const appsCol = collection(db, "rentacar", "applications", "items");
+
+    // すべてのフォームに「保存してから送信」を仕込む
+    document.querySelectorAll("form[action^='https://ssgform.com']").forEach(form => {
+        // ▼ クリック管理：どのボタンが押されたかをFirestoreに記録（送信処理とは独立・失敗しても送信は続行）
+        form.addEventListener("submit", () => {
+            try{
+                const fb = window.__extLog;
+                if(!fb) return;
+                fb.addDoc(fb.collection(fb.db, "rentacar", "applications", "items"), {
+                    "記録種別": "延長・返却クリック",
+                    "手続き種別": form.dataset.kind || "",
+                    "対応状況": "未対応",
+                    "受付日時": fb.serverTimestamp()
+                });
+            }catch(e){ console.warn("クリック記録に失敗しました", e); }
+        }, { once: true });
+        form.addEventListener("submit", async (e) => {
+            // すでに保存済みフラグが立っていれば、そのまま通常送信させる
+            if (form.dataset.saved === "1") return;
+
+            // まずは通常送信を止めて、先にFirestore保存を試みる
+            e.preventDefault();
+
+            const btn = form.querySelector("button[type=submit]");
+            if (btn) btn.disabled = true;
+
+            // フォーム内容を収集
+            const fd = new FormData(form);
+            const rec = {
+                手続き種別: form.dataset.kind || "",
+                契約状況: fd.get("契約状況") || "",
+                契約者名: (fd.get("ご契約者名") || "").toString().trim(),
+                希望日時: (fd.get("備考") || "").toString().trim(),
+                回収見積希望: fd.get("回収見積希望") ? "希望あり" : "",
+                郵便番号: (fd.get("郵便番号") || "").toString().trim(),
+                回収希望先住所: (fd.get("回収希望先住所") || "").toString().trim(),
+                対応状況: "未対応",
+                受付日時: serverTimestamp()
+            };
+
+            try {
+                // Firestoreへ保存（最大3秒でタイムアウトさせ、遅くても送信は必ず実行）
+                await Promise.race([
+                    addDoc(appsCol, rec),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 3000))
+                ]);
+            } catch (err) {
+                // 保存に失敗しても、メール通知（SSGフォーム）は必ず飛ばす
+                console.warn("Firestore保存に失敗（送信は続行します）", err);
+            }
+
+            // 保存の成否にかかわらず、本来のSSGフォーム送信を実行
+            form.dataset.saved = "1";
+            form.submit();
+        });
+    });
+</script>
+
+<script>
+    function selectChoice(type, el) {
+        document.querySelectorAll('.choice-card').forEach(c => {
+            c.classList.remove('selected-extend1', 'selected-extend2', 'selected-extend3', 'selected-return');
+        });
+        document.querySelectorAll('.form-card').forEach(f => f.classList.remove('visible'));
+        el.classList.add('selected-' + type);
+        const form = document.getElementById('form-' + type);
+        form.classList.add('visible');
+        setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+
+    function togglePickup(cb) {
+        document.getElementById('pickup-area').style.display = cb.checked ? 'block' : 'none';
+    }
+
+    function togglePickup2(cb) {
+        document.getElementById('pickup-area-2').style.display = cb.checked ? 'block' : 'none';
+    }
+
+    document.getElementById('zipcode').addEventListener('input', function() {
+        const zip = this.value.replace(/[^0-9]/g, '');
+        this.value = zip;
+        if (zip.length === 7) {
+            fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + zip)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.results) {
+                        const r = data.results[0];
+                        document.getElementById('address').value = r.address1 + r.address2 + r.address3;
+                    }
+                })
+                .catch(() => {});
+        }
+    });
+
+    document.getElementById('zipcode-2').addEventListener('input', function() {
+        const zip = this.value.replace(/[^0-9]/g, '');
+        this.value = zip;
+        if (zip.length === 7) {
+            fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + zip)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.results) {
+                        const r = data.results[0];
+                        document.getElementById('address-2').value = r.address1 + r.address2 + r.address3;
+                    }
+                })
+                .catch(() => {});
+        }
+    });
+</script>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+  const cfg = {
+    apiKey: "AIzaSyAsjuxTQRPx7LoaIcFsu0mYF_3PR9NKkEc",
+    authDomain: "jb-rentacar.firebaseapp.com",
+    projectId: "jb-rentacar",
+    storageBucket: "jb-rentacar.firebasestorage.app",
+    messagingSenderId: "260306920043",
+    appId: "1:260306920043:web:c0742d3fc0c585cc55872e"
+  };
+  window.__extLog = { db: getFirestore(initializeApp(cfg)), collection, addDoc, serverTimestamp };
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

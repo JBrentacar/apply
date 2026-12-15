@@ -39,7 +39,7 @@
     if(!tok){ tok = new URLSearchParams(location.search).get("r") || ""; }
     let dest = "/";
     const mD = h.match(/d=([a-z]+)/);
-    if(mD && mD[1] === "ext"){ dest = "/home/extend-return.html"; }
+    if(mD && mD[1] === "ext"){ dest = "/extend-return.html"; }
     if(tok){
       try{
         // 開封ログ：申込と同じ collections（匿名の新規作成が許可されている実績のある場所）に記録
