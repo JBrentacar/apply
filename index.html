@@ -650,6 +650,25 @@
   };
 </script>
 
+    <!-- Apple-style touch feel（押してすぐ反応・離した勢いを継続） -->
+    <style>
+      *{ -webkit-tap-highlight-color: transparent; }
+      html{ -webkit-text-size-adjust: 100%; }
+      body{ overscroll-behavior-y: contain; }
+      button, .btn, .tab, .choice-card, .biko-chip, .submit-btn, [role="button"]{
+        transition: transform .12s cubic-bezier(.3,.7,.4,1), opacity .12s ease, box-shadow .25s ease;
+        will-change: transform;
+        touch-action: manipulation;
+      }
+      button:active, .btn:active, .tab:active, .choice-card:active, .submit-btn:active{
+        transform: scale(.96); opacity: .85;
+      }
+      input, select, textarea{ transition: box-shadow .2s ease, border-color .2s ease; }
+      .tbl-wrap, .modal{ -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+      .modal{ animation: jbPop .22s cubic-bezier(.3,.7,.4,1); }
+      @keyframes jbPop{ from{ transform: scale(.97); opacity: .6; } to{ transform: scale(1); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce){ *{ transition: none !important; animation: none !important; } }
+    </style>
 </head>
 <body class="consent-lock">
   <div class="consent-overlay" id="consent-overlay" role="dialog" aria-modal="true" aria-labelledby="consent-title">
@@ -1780,8 +1799,12 @@
     } else if (rule.weekend && +daysInput.value >= 30) {
       noteText = '土日は来店でのお渡しのみとなります。配送サービスはご利用いただけません。';
     } else if (+daysInput.value >= 30) {
-      if (await isClosedDay(selDate)) {
-        errText = 'ご選択した日は配送・回収の受付を停止しています。別日を選択してください。';
+      // 来店（配送しない）を選んでいる場合は、配送スロットの判定を通さない（来店は営業日なら選べる）
+      const delNoNow = document.getElementById('del-no');
+      const delUse   = document.getElementById('del-yes');
+      const isVisit  = (delNoNow && delNoNow.checked) || (delUse && !delUse.checked);
+      if(!isVisit && await isClosedDay(selDate)) {
+        errText = 'ご選択した日は配送・回収の受付を停止しています。別日を選択するか、店頭でのお渡しをお選びください。';
       }
     }
 
@@ -2322,6 +2345,7 @@
       });
     })();
   </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
